@@ -3,6 +3,7 @@ package com.example.benchmark;
 import com.example.benchmark.service.BenchmarkService;
 import com.example.benchmark.service.DataInitializationService;
 import com.example.benchmark.service.EnhancedBenchmarkService;
+import com.example.benchmark.service.ComprehensiveScalabilityBenchmarkService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -20,33 +21,26 @@ public class BenchmarkApplication implements CommandLineRunner {
     @Autowired
     private EnhancedBenchmarkService enhancedBenchmarkService;
 
+    @Autowired
+    private ComprehensiveScalabilityBenchmarkService comprehensiveScalabilityBenchmarkService;
+
     public static void main(String[] args) {
         SpringApplication.run(BenchmarkApplication.class, args);
     }
 
     @Override
     public void run(String... args) throws Exception {
-        System.out.println("Starting Hibernate vs JdbcTemplate Benchmark Application");
-        System.out.println("========================================================\n");
+        System.out.println("Starting COMPREHENSIVE SCALABILITY Benchmark Application");
+        System.out.println("=========================================================\n");
+        System.out.println("This benchmark will test multiple dataset sizes with various batch sizes:");
+        System.out.println("• 500 rows (batch: 500)");
+        System.out.println("• 5,000 rows (batches: 500, 1000, 2000, 5000)");
+        System.out.println("• 10,000 rows (batches: 500, 1000, 2000, 5000, 10000)");
+        System.out.println("• 50,000 rows (batches: 500, 1000, 2000, 5000, 10000, 20000, 50000)");
+        System.out.println("\nEstimated run time: 15-30 minutes\n");
 
-        // Initialize test data if not already present
-        if (!dataInitializationService.hasTestData()) {
-            System.out.println("Test data not found. Initializing 10,000 records...\n");
-            dataInitializationService.initializeTestData();
-            System.out.println("\nTest data initialization complete.\n");
-        } else {
-            System.out.println("Test data already exists. Proceeding with benchmark...\n");
-        }
-
-        // Run the basic benchmark
-        benchmarkService.runBenchmark();
-
-        System.out.println("\n" + "=".repeat(60));
-        System.out.println("Now running ENHANCED benchmarks with optimizations...");
-        System.out.println("=".repeat(60) + "\n");
-
-        // Run the enhanced benchmark with optimizations
-        enhancedBenchmarkService.runComprehensiveBenchmark();
+        // Run the comprehensive scalability benchmark
+        comprehensiveScalabilityBenchmarkService.runComprehensiveScalabilityBenchmark();
 
         System.out.println("\nApplication completed successfully!");
     }

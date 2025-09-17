@@ -26,14 +26,28 @@ public class DataInitializationService {
 
     @Transactional
     public void initializeTestData() {
-        // Clear existing data first
-        sourceDataRepository.deleteAll();
+        initializeTestData(10000);
+    }
 
-        System.out.println("Initializing test data...");
+    @Transactional
+    public void initializeTestData(int recordCount) {
+        long currentCount = sourceDataRepository.count();
+
+        if (currentCount >= recordCount) {
+            System.out.println("Database already has " + currentCount + " records (>= " + recordCount + "). Skipping initialization.");
+            return;
+        }
+
+        if (currentCount > 0 && currentCount < recordCount) {
+            System.out.println("Database has " + currentCount + " records. Adding " + (recordCount - currentCount) + " more records...");
+        } else {
+            System.out.println("Initializing " + recordCount + " test records...");
+        }
 
         List<SourceData> sourceDataList = new ArrayList<>();
+        int startFrom = (int) currentCount + 1;
 
-        for (int i = 1; i <= 10000; i++) {
+        for (int i = startFrom; i <= recordCount; i++) {
             SourceData sourceData = new SourceData(
                 generateRandomName(),
                 generateRandomEmail(),
@@ -46,7 +60,7 @@ public class DataInitializationService {
             sourceDataList.add(sourceData);
 
             // Batch insert every 1000 records for better performance
-            if (i % 1000 == 0) {
+            if ((i - startFrom + 1) % 1000 == 0) {
                 sourceDataRepository.saveAll(sourceDataList);
                 sourceDataList.clear();
                 System.out.println("Inserted " + i + " records...");
@@ -58,8 +72,8 @@ public class DataInitializationService {
             sourceDataRepository.saveAll(sourceDataList);
         }
 
-        long count = sourceDataRepository.count();
-        System.out.println("Test data initialization complete. Total records: " + count);
+        long finalCount = sourceDataRepository.count();
+        System.out.println("Test data initialization complete. Total records: " + finalCount);
     }
 
     private String generateRandomName() {
@@ -116,5 +130,9 @@ public class DataInitializationService {
 
     public boolean hasTestData() {
         return sourceDataRepository.count() >= 10000;
+    }
+
+    public boolean hasTestData(int minRecordCount) {
+        return sourceDataRepository.count() >= minRecordCount;
     }
 }
