@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  oracle-xe:
+    image: oracle/database:21.3.0-xe
+    container_name: oracle-xe
+    ports:
+      - "1521:1521"
+      - "5500:5500"  # Enterprise Manager Express
+    environment:
+      - ORACLE_PWD=OraclePassword123
+      - ORACLE_CHARACTERSET=AL32UTF8
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - oracle-backup:/opt/oracle/backup
+    restart: unless-stopped
+    shm_size: 1g
+
+volumes:
+  oracle-data:
+  oracle-backup:
