@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    # Update this IP to your database server IP
+    url: jdbc:oracle:thin:@192.168.2.4:1521:XE
+    username: SYSTEM
+    password: OraclePassword123
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 60000
+      leak-detection-threshold: 120000
+      # Network optimizations for remote connections
+      data-source-properties:
+        oracle.net.tcp_nodelay: true
+        oracle.net.CONNECT_TIMEOUT: 60000
+        oracle.jdbc.ReadTimeout: 120000
+        oracle.jdbc.defaultBatchValue: 5000
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        jdbc:
+          batch_size: 5000  # Larger batches for network efficiency
+          fetch_size: 5000
+        order_inserts: true
+        order_updates: true
+        format_sql: false
+    show-sql: false
+
+logging:
+  level:
+    com.example.benchmark: INFO
+    org.hibernate.SQL: WARN
+    org.springframework.jdbc: WARN
+    root: WARN

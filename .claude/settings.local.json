@@ -5,7 +5,10 @@
       "Bash(mvn clean:*)",
       "Bash(mvn:*)",
       "Bash(git add:*)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(docker-compose:*)",
+      "Bash(docker compose:*)",
+      "Bash(ss:*)"
     ],
     "deny": [],
     "ask": []

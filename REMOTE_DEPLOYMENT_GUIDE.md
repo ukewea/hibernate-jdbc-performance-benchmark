@@ -77,16 +77,17 @@ docker logs oracle-db-21c -f
 
 ### Step 3: Configure for Remote Environment
 
-**Update `application.yml` for network optimization:**
+**Update `application-remote.yml` for remote database access:**
 
 ```bash
-# Create network-optimized configuration
+# Update the database IP address in application-remote.yml
+# Change 192.168.2.4 to your database server IP
 cat > src/main/resources/application-remote.yml << 'EOF'
 spring:
   datasource:
-    url: jdbc:oracle:thin:@localhost:1521:XE
+    url: jdbc:oracle:thin:@192.168.2.4:1521:XE
     username: SYSTEM
-    password: Oracle123
+    password: OraclePassword123
     driver-class-name: oracle.jdbc.OracleDriver
     hikari:
       maximum-pool-size: 10

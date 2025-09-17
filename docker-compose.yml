@@ -5,8 +5,8 @@ services:
     image: oracle/database:21.3.0-xe
     container_name: oracle-xe
     ports:
-      - "1521:1521"
-      - "5500:5500"  # Enterprise Manager Express
+      - "0.0.0.0:1521:1521"  # Bind to all interfaces for external access
+      - "0.0.0.0:5500:5500"  # Enterprise Manager Express
     environment:
       - ORACLE_PWD=OraclePassword123
       - ORACLE_CHARACTERSET=AL32UTF8
