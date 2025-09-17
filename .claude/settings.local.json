@@ -3,7 +3,8 @@
     "allow": [
       "WebFetch(domain:github.com)",
       "Bash(mvn clean:*)",
-      "Bash(mvn:*)"
+      "Bash(mvn:*)",
+      "Bash(git add:*)"
     ],
     "deny": [],
     "ask": []

@@ -32,25 +32,39 @@ public class HibernateDataService {
 
     @Transactional
     public void copyDataWithBatch(List<SourceData> sourceData) {
-        List<TargetData> targetList = new ArrayList<>();
+        copyDataWithBatch(sourceData, 1000); // Use safe default batch size
+    }
+
+    @Transactional
+    public void copyDataWithBatch(List<SourceData> sourceData, int batchSize) {
         LocalDateTime now = LocalDateTime.now();
 
-        for (SourceData source : sourceData) {
-            TargetData target = new TargetData(
-                source.getId(),
-                source.getName(),
-                source.getEmail(),
-                source.getDepartment(),
-                source.getSalary(),
-                source.getCreatedDate(),
-                source.getStatus(),
-                source.getDescription(),
-                now
-            );
-            targetList.add(target);
-        }
+        // Process data in chunks to avoid memory issues and respect Hibernate batch_size
+        for (int i = 0; i < sourceData.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, sourceData.size());
+            List<SourceData> batch = sourceData.subList(i, endIndex);
 
-        targetDataRepository.saveAll(targetList);
+            List<TargetData> targetList = new ArrayList<>();
+            for (SourceData source : batch) {
+                TargetData target = new TargetData(
+                    source.getId(),
+                    source.getName(),
+                    source.getEmail(),
+                    source.getDepartment(),
+                    source.getSalary(),
+                    source.getCreatedDate(),
+                    source.getStatus(),
+                    source.getDescription(),
+                    now
+                );
+                targetList.add(target);
+            }
+
+            targetDataRepository.saveAll(targetList);
+
+            // Clear the persistence context to avoid memory accumulation
+            targetDataRepository.flush();
+        }
     }
 
     @Transactional

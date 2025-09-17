@@ -33,39 +33,50 @@ public class JdbcDataService {
 
     @Transactional
     public void copyDataWithBatch(List<Map<String, Object>> sourceData) {
+        copyDataWithBatch(sourceData, 1000); // Use safe default batch size
+    }
+
+    @Transactional
+    public void copyDataWithBatch(List<Map<String, Object>> sourceData, int batchSize) {
         String sql = "INSERT INTO TARGET_DATA (id, source_id, name, email, department, salary, created_date, status, description, copied_date) " +
                     "VALUES (TARGET_DATA_SEQ.NEXTVAL, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
-            @Override
-            public void setValues(PreparedStatement ps, int i) throws SQLException {
-                Map<String, Object> row = sourceData.get(i);
-                ps.setLong(1, ((Number) row.get("ID")).longValue());
-                ps.setString(2, (String) row.get("NAME"));
-                ps.setString(3, (String) row.get("EMAIL"));
-                ps.setString(4, (String) row.get("DEPARTMENT"));
-                ps.setDouble(5, ((Number) row.get("SALARY")).doubleValue());
+        // Process data in chunks to avoid memory issues
+        for (int i = 0; i < sourceData.size(); i += batchSize) {
+            int endIndex = Math.min(i + batchSize, sourceData.size());
+            List<Map<String, Object>> batch = sourceData.subList(i, endIndex);
 
-                // Handle Timestamp to LocalDateTime conversion
-                Object createdDate = row.get("CREATED_DATE");
-                if (createdDate instanceof Timestamp) {
-                    ps.setTimestamp(6, (Timestamp) createdDate);
-                } else if (createdDate instanceof LocalDateTime) {
-                    ps.setTimestamp(6, Timestamp.valueOf((LocalDateTime) createdDate));
-                } else {
-                    ps.setTimestamp(6, null);
+            jdbcTemplate.batchUpdate(sql, new BatchPreparedStatementSetter() {
+                @Override
+                public void setValues(PreparedStatement ps, int j) throws SQLException {
+                    Map<String, Object> row = batch.get(j);
+                    ps.setLong(1, ((Number) row.get("ID")).longValue());
+                    ps.setString(2, (String) row.get("NAME"));
+                    ps.setString(3, (String) row.get("EMAIL"));
+                    ps.setString(4, (String) row.get("DEPARTMENT"));
+                    ps.setDouble(5, ((Number) row.get("SALARY")).doubleValue());
+
+                    // Handle Timestamp to LocalDateTime conversion
+                    Object createdDate = row.get("CREATED_DATE");
+                    if (createdDate instanceof Timestamp) {
+                        ps.setTimestamp(6, (Timestamp) createdDate);
+                    } else if (createdDate instanceof LocalDateTime) {
+                        ps.setTimestamp(6, Timestamp.valueOf((LocalDateTime) createdDate));
+                    } else {
+                        ps.setTimestamp(6, null);
+                    }
+
+                    ps.setString(7, (String) row.get("STATUS"));
+                    ps.setString(8, (String) row.get("DESCRIPTION"));
+                    ps.setTimestamp(9, Timestamp.valueOf(LocalDateTime.now()));
                 }
 
-                ps.setString(7, (String) row.get("STATUS"));
-                ps.setString(8, (String) row.get("DESCRIPTION"));
-                ps.setTimestamp(9, Timestamp.valueOf(LocalDateTime.now()));
-            }
-
-            @Override
-            public int getBatchSize() {
-                return sourceData.size();
-            }
-        });
+                @Override
+                public int getBatchSize() {
+                    return batch.size(); // Now returns chunk size (e.g., 1000) instead of full size
+                }
+            });
+        }
     }
 
     @Transactional

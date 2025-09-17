@@ -30,7 +30,7 @@ public class BenchmarkService {
         System.out.println("--- Hibernate Approach ---");
 
         // Test batch operations
-        System.out.println("Testing Hibernate batch operations:");
+        System.out.println("Testing Hibernate batch operations (batch_size=1000):");
         hibernateDataService.clearTargetData();
 
         long startTime = System.currentTimeMillis();
@@ -46,7 +46,8 @@ public class BenchmarkService {
         System.out.println("  Read " + sourceData.size() + " records in: " + readTime + " ms");
         System.out.println("  Batch write time: " + batchWriteTime + " ms");
         System.out.println("  Total records copied: " + count);
-        System.out.println("  Total time: " + (readTime + batchWriteTime) + " ms\n");
+        System.out.println("  Total time: " + (readTime + batchWriteTime) + " ms");
+        System.out.println("  Throughput: " + (count * 1000 / batchWriteTime) + " records/second\n");
 
         // Test one-by-one operations
         System.out.println("Testing Hibernate one-by-one operations:");
@@ -72,7 +73,7 @@ public class BenchmarkService {
         System.out.println("--- JdbcTemplate Approach ---");
 
         // Test batch operations
-        System.out.println("Testing JdbcTemplate batch operations:");
+        System.out.println("Testing JdbcTemplate batch operations (batch_size=1000):");
         jdbcDataService.clearTargetData();
 
         long startTime = System.currentTimeMillis();
@@ -88,7 +89,8 @@ public class BenchmarkService {
         System.out.println("  Read " + sourceData.size() + " records in: " + readTime + " ms");
         System.out.println("  Batch write time: " + batchWriteTime + " ms");
         System.out.println("  Total records copied: " + count);
-        System.out.println("  Total time: " + (readTime + batchWriteTime) + " ms\n");
+        System.out.println("  Total time: " + (readTime + batchWriteTime) + " ms");
+        System.out.println("  Throughput: " + (count * 1000 / batchWriteTime) + " records/second\n");
 
         // Test one-by-one operations
         System.out.println("Testing JdbcTemplate one-by-one operations:");
