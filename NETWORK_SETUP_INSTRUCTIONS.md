@@ -115,7 +115,7 @@ tnsping 192.168.2.4:1521
 mvn clean compile
 
 # Run with remote profile
-mvn spring-boot:run -Dspring.profiles.active=remote
+mvn spring-boot:run -Dspring-boot.run.profiles=remote
 
 # Alternative: Build JAR and run
 mvn clean package -DskipTests
@@ -237,7 +237,7 @@ fi
 
 # Run benchmark
 echo "Starting remote benchmark..."
-mvn spring-boot:run -Dspring.profiles.active=remote 2>&1 | tee "remote-benchmark-$(date +%Y%m%d-%H%M%S).log"
+mvn spring-boot:run -Dspring-boot.run.profiles=remote 2>&1 | tee "remote-benchmark-$(date +%Y%m%d-%H%M%S).log"
 
 echo "Benchmark completed. Results saved to remote-benchmark-*.log"
 EOF
