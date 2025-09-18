@@ -9,7 +9,8 @@
       "Bash(docker-compose:*)",
       "Bash(docker compose:*)",
       "Bash(ss:*)",
-      "Bash(git submodule:*)"
+      "Bash(git submodule:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []
